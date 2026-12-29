@@ -130,8 +130,11 @@ func (c *container) Item(id string) (stow.Item, error) {
 		path = filepath.Join(c.path, filepath.FromSlash(id))
 	}
 	info, err := os.Stat(path)
-	if os.IsNotExist(err) {
-		return nil, stow.ErrNotFound
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, stow.ErrNotFound
+		}
+		return nil, err
 	}
 	if info.IsDir() {
 		return nil, errors.New("unexpected directory")
